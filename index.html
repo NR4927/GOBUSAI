@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="GoBus AI — Premium intercity bus ticket booking platform (frontend demo) with smart route suggestions, interactive seat selection, and an animated AI travel assistant.">
+    <title>GoBus AI — Smart Bus Ticket Booking</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Scroll Progress Bar -->
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+    <!-- ========================================
+         STICKY NAVIGATION BAR
+         ======================================== -->
+    <header class="navbar" id="navbar">
+        <div class="container nav-inner">
+            <a href="#hero" class="logo" aria-label="GoBus AI Home">
+                <span class="logo-mark" aria-hidden="true">
+                    <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="36" height="36" rx="10" fill="url(#logoGrad)"/>
+                        <path d="M9 13.5C9 11.567 10.567 10 12.5 10H23.5C25.433 10 27 11.567 27 13.5V22C27 23.105 26.105 24 25 24H11C9.895 24 9 23.105 9 22V13.5Z" fill="#fff"/>
+                        <rect x="11" y="12.5" width="14" height="5.5" rx="1.5" fill="#D71938"/>
+                        <circle cx="13.2" cy="21" r="1.4" fill="#D71938"/>
+                        <circle cx="22.8" cy="21" r="1.4" fill="#D71938"/>
+                        <rect x="11.5" y="24" width="2.8" height="2.4" rx="1" fill="#fff"/>
+                        <rect x="21.7" y="24" width="2.8" height="2.4" rx="1" fill="#fff"/>
+                        <circle cx="27.5" cy="9.5" r="2.8" fill="#FFD166" stroke="#fff" stroke-width="1.2"/>
+                        <defs>
+                            <linearGradient id="logoGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#E82848"/>
+                                <stop offset="1" stop-color="#A80F29"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </span>
+                <span class="logo-text">Go<span>Bus</span> <em class="logo-ai">AI</em></span>
+            </a>
+
+            <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+                <a href="#hero" class="nav-link active" data-nav="hero">Home</a>
+                <a href="#buses" class="nav-link" data-nav="buses">Bus Tickets</a>
+                <a href="#offers" class="nav-link" data-nav="offers">Offers</a>
+                <button type="button" class="nav-link nav-btn-link" id="openBookingsBtn">
+                    My Bookings
+                    <span class="nav-badge" id="bookingCountBadge">1</span>
+                </button>
+            </nav>
+
+            <div class="nav-actions">
+                <button type="button" class="btn-login" id="authTriggerBtn">
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                    <span>Login / Sign Up</span>
+                </button>
+
+                <!-- Signed-in user dropdown (hidden initially) -->
+                <div class="user-menu" id="userMenu" hidden>
+                    <button type="button" class="user-pill" id="userMenuToggle" aria-expanded="false">
+                        <span class="user-avatar" id="userAvatarInitial">U</span>
+                        <span class="user-pill-name" id="userPillName">Traveler</span>
+                        <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="user-dropdown" id="userDropdown">
+                        <div class="user-dropdown-header">
+                            <strong id="dropdownUserName">Traveler</strong>
+                            <span id="dropdownUserEmail">traveler@gobusai.demo</span>
+                        </div>
+                        <button type="button" class="dropdown-item" id="dropdownBookingsBtn">My Bookings</button>
+                        <button type="button" class="dropdown-item" id="dropdownOffersBtn">Saved Offers</button>
+                        <div class="dropdown-divider"></div>
+                        <button type="button" class="dropdown-item danger" id="logoutBtn">Log Out</button>
+                    </div>
+                </div>
+
+                <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu" aria-expanded="false">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- ========================================
+             ANIMATED BUS HERO SECTION
+             ======================================== -->
+        <section class="hero" id="hero">
+            <!-- Atmospheric Sky & Scenery Layer -->
+            <div class="hero-backdrop" aria-hidden="true">
+                <div class="hero-sun"></div>
+                <div class="hero-glow-orb orb-1"></div>
+                <div class="hero-glow-orb orb-2"></div>
+
+                <!-- Floating Subtle Travel Icons -->
+                <div class="floating-icon fi-1" title="Route Pin">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                </div>
+                <div class="floating-icon fi-2" title="Ticket">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+                </div>
+                <div class="floating-icon fi-3" title="Compass">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+                </div>
+                <div class="floating-icon fi-4" title="Sparkle AI">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                </div>
+                <div class="floating-icon fi-5" title="Clock">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div class="floating-icon fi-6" title="Suitcase">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M8 7v14"/><path d="M16 7v14"/></svg>
+                </div>
+
+                <!-- Animated Drifting Clouds -->
+                <div class="cloud-layer">
+                    <div class="cloud c1"></div>
+                    <div class="cloud c2"></div>
+                    <div class="cloud c3"></div>
+                    <div class="cloud c4"></div>
+                    <div class="cloud c5"></div>
+                </div>
+            </div>
+
+            <!-- Hero Copy & Booking Search Card -->
+            <div class="container hero-content">
+                <div class="hero-pill">
+                    <span class="pulse-dot"></span>
+                    AI-Powered Intercity Bus Travel &middot; Interactive Demo
+                </div>
+                <h1 class="hero-title">
+                    Your Journey Begins with <span class="title-highlight">GoBus AI</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Discover. Book. Travel. Let AI make your journey smarter.
+                </p>
+
+                <!-- Premium Glassmorphism Booking Search Card -->
+                <form class="booking-card" id="searchForm" autocomplete="off">
+                    <div class="booking-grid">
+                        <!-- FROM -->
+                        <div class="search-field" id="fromFieldWrap">
+                            <label for="fromInput">
+                                <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9"/></svg>
+                                From
+                            </label>
+                            <input type="text" id="fromInput" placeholder="Departure city" value="Hyderabad" required aria-autocomplete="list" aria-controls="fromSuggestions">
+                            <span class="field-sub" id="fromSub">Telangana &middot; MGBS / Miyapur</span>
+                            <div class="city-suggestions" id="fromSuggestions" role="listbox"></div>
+                        </div>
+
+                        <!-- SWAP BUTTON -->
+                        <button type="button" class="swap-btn" id="swapBtn" title="Swap origin and destination" aria-label="Swap origin and destination">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m16 3 4 4-4 4"/>
+                                <path d="M20 7H4"/>
+                                <path d="m8 21-4-4 4-4"/>
+                                <path d="M4 17h16"/>
+                            </svg>
+                        </button>
+
+                        <!-- TO -->
+                        <div class="search-field" id="toFieldWrap">
+                            <label for="toInput">
+                                <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                                To
+                            </label>
+                            <input type="text" id="toInput" placeholder="Destination city" value="Bangalore" required aria-autocomplete="list" aria-controls="toSuggestions">
+                            <span class="field-sub" id="toSub">Karnataka &middot; Majestic / Silk Board</span>
+                            <div class="city-suggestions" id="toSuggestions" role="listbox"></div>
+                        </div>
+
+                        <!-- DATE -->
+                        <div class="search-field field-date">
+                            <label for="journeyDate">
+                                <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                Journey Date
+                            </label>
+                            <input type="date" id="journeyDate" required>
+                            <span class="field-sub" id="dateDayLabel">Select travel date</span>
+                        </div>
+
+                        <!-- PASSENGERS -->
+                        <div class="search-field field-passengers">
+                            <label for="passengersSelect">
+                                <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                Passengers
+                            </label>
+                            <select id="passengersSelect" aria-label="Number of passengers">
+                                <option value="1">1 Passenger</option>
+                                <option value="2" selected>2 Passengers</option>
+                                <option value="3">3 Passengers</option>
+                                <option value="4">4 Passengers</option>
+                                <option value="5">5 Passengers</option>
+                                <option value="6">6 Passengers</option>
+                            </select>
+                            <span class="field-sub">Up to 6 seats / booking</span>
+                        </div>
+
+                        <!-- SEARCH CTA -->
+                        <button type="submit" class="search-cta" id="searchSubmitBtn">
+                            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <span>Search Buses</span>
+                        </button>
+                    </div>
+
+                    <!-- Quick Popular Routes -->
+                    <div class="quick-routes">
+                        <span class="quick-label">Popular:</span>
+                        <button type="button" class="quick-chip" data-from="Hyderabad" data-to="Bangalore">Hyderabad &rarr; Bangalore</button>
+                        <button type="button" class="quick-chip" data-from="Mumbai" data-to="Goa">Mumbai &rarr; Goa</button>
+                        <button type="button" class="quick-chip" data-from="Delhi" data-to="Manali">Delhi &rarr; Manali</button>
+                        <button type="button" class="quick-chip" data-from="Jaipur" data-to="Delhi">Jaipur &rarr; Delhi</button>
+                        <button type="button" class="quick-chip" data-from="Bangalore" data-to="Goa">Bangalore &rarr; Goa</button>
+                    </div>
+                </form>
+
+                <!-- Hero Trust Metrics -->
+                <div class="hero-metrics">
+                    <div class="metric"><strong>500+</strong><span>Intercity Routes</span></div>
+                    <div class="metric-sep" aria-hidden="true"></div>
+                    <div class="metric"><strong>4.8&#9733;</strong><span>Traveler Rating</span></div>
+                    <div class="metric-sep" aria-hidden="true"></div>
+                    <div class="metric"><strong>120+</strong><span>Verified Operators</span></div>
+                    <div class="metric-sep" aria-hidden="true"></div>
+                    <div class="metric"><strong>24/7</strong><span>Smart AI Demo</span></div>
+                </div>
+            </div>
+
+            <!-- ========================================
+                 ANIMATED HIGHWAY & LUXURY RED BUS STAGE
+                 ======================================== -->
+            <div class="highway-stage" aria-hidden="true">
+                <!-- Rolling Distant Hills (Parallax) -->
+                <div class="parallax-track hills-track">
+                    <svg class="scenery-svg" viewBox="0 0 1440 120" preserveAspectRatio="none">
+                        <path d="M0,120 L0,78 Q120,20 260,65 T540,58 T820,42 T1120,66 T1440,52 L1440,120 Z" fill="rgba(140, 13, 36, 0.28)"/>
+                        <path d="M0,120 L0,88 Q180,45 360,82 T760,72 T1160,84 T1440,76 L1440,120 Z" fill="rgba(116, 10, 30, 0.38)"/>
+                    </svg>
+                    <svg class="scenery-svg" viewBox="0 0 1440 120" preserveAspectRatio="none">
+                        <path d="M0,120 L0,78 Q120,20 260,65 T540,58 T820,42 T1120,66 T1440,52 L1440,120 Z" fill="rgba(140, 13, 36, 0.28)"/>
+                        <path d="M0,120 L0,88 Q180,45 360,82 T760,72 T1160,84 T1440,76 L1440,120 Z" fill="rgba(116, 10, 30, 0.38)"/>
+                    </svg>
+                </div>
+
+                <!-- Parallax City Skyline Buildings -->
+                <div class="parallax-track skyline-track">
+                    <svg class="scenery-svg" viewBox="0 0 1440 135" preserveAspectRatio="none">
+                        <g fill="#5C0C1E" opacity="0.62">
+                            <rect x="20" y="55" width="46" height="80" rx="2"/>
+                            <rect x="74" y="28" width="54" height="107" rx="2"/>
+                            <polygon points="101,6 92,28 110,28"/>
+                            <rect x="138" y="68" width="38" height="67"/>
+                            <rect x="184" y="42" width="60" height="93" rx="2"/>
+                            <rect x="256" y="76" width="42" height="59"/>
+                            <path d="M312 135 V62 Q342 36 372 62 V135 Z"/>
+                            <rect x="386" y="48" width="52" height="87" rx="2"/>
+                            <rect x="448" y="18" width="44" height="117" rx="2"/>
+                            <rect x="502" y="62" width="66" height="73"/>
+                            <rect x="582" y="45" width="40" height="90"/>
+                            <rect x="632" y="74" width="54" height="61"/>
+                            <rect x="702" y="34" width="58" height="101" rx="2"/>
+                            <polygon points="731,12 721,34 741,34"/>
+                            <rect x="774" y="60" width="48" height="75"/>
+                            <rect x="836" y="24" width="64" height="111" rx="3"/>
+                            <rect x="914" y="66" width="42" height="69"/>
+                            <rect x="970" y="46" width="54" height="89"/>
+                            <path d="M1040 135 V70 Q1074 42 1108 70 V135 Z"/>
+                            <rect x="1124" y="32" width="50" height="103" rx="2"/>
+                            <rect x="1186" y="58" width="68" height="77"/>
+                            <rect x="1268" y="40" width="46" height="95" rx="2"/>
+                            <rect x="1326" y="70" width="48" height="65"/>
+                            <rect x="1384" y="48" width="44" height="87"/>
+                        </g>
+                        <!-- Soft Warm City Windows -->
+                        <g fill="#FFE4A3" opacity="0.45">
+                            <rect x="84" y="40" width="5" height="6"/><rect x="96" y="40" width="5" height="6"/><rect x="108" y="40" width="5" height="6"/>
+                            <rect x="84" y="56" width="5" height="6"/><rect x="108" y="56" width="5" height="6"/>
+                            <rect x="84" y="72" width="5" height="6"/><rect x="96" y="72" width="5" height="6"/>
+                            <rect x="196" y="54" width="6" height="6"/><rect x="210" y="54" width="6" height="6"/><rect x="224" y="54" width="6" height="6"/>
+                            <rect x="196" y="70" width="6" height="6"/><rect x="224" y="70" width="6" height="6"/>
+                            <rect x="458" y="32" width="5" height="7"/><rect x="470" y="32" width="5" height="7"/>
+                            <rect x="458" y="50" width="5" height="7"/><rect x="470" y="68" width="5" height="7"/>
+                            <rect x="714" y="48" width="6" height="6"/><rect x="730" y="48" width="6" height="6"/>
+                            <rect x="714" y="66" width="6" height="6"/><rect x="730" y="66" width="6" height="6"/>
+                            <rect x="850" y="38" width="7" height="6"/><rect x="866" y="38" width="7" height="6"/><rect x="880" y="38" width="7" height="6"/>
+                            <rect x="850" y="56" width="7" height="6"/><rect x="880" y="56" width="7" height="6"/>
+                            <rect x="1136" y="46" width="5" height="6"/><rect x="1150" y="46" width="5" height="6"/>
+                            <rect x="1280" y="52" width="6" height="6"/><rect x="1294" y="52" width="6" height="6"/>
+                        </g>
+                    </svg>
+                    <svg class="scenery-svg" viewBox="0 0 1440 135" preserveAspectRatio="none">
+                        <g fill="#5C0C1E" opacity="0.62">
+                            <rect x="20" y="55" width="46" height="80" rx="2"/>
+                            <rect x="74" y="28" width="54" height="107" rx="2"/>
+                            <polygon points="101,6 92,28 110,28"/>
+                            <rect x="138" y="68" width="38" height="67"/>
+                            <rect x="184" y="42" width="60" height="93" rx="2"/>
+                            <rect x="256" y="76" width="42" height="59"/>
+                            <path d="M312 135 V62 Q342 36 372 62 V135 Z"/>
+                            <rect x="386" y="48" width="52" height="87" rx="2"/>
+                            <rect x="448" y="18" width="44" height="117" rx="2"/>
+                            <rect x="502" y="62" width="66" height="73"/>
+                            <rect x="582" y="45" width="40" height="90"/>
+                            <rect x="632" y="74" width="54" height="61"/>
+                            <rect x="702" y="34" width="58" height="101" rx="2"/>
+                            <polygon points="731,12 721,34 741,34"/>
+                            <rect x="774" y="60" width="48" height="75"/>
+                            <rect x="836" y="24" width="64" height="111" rx="3"/>
+                            <rect x="914" y="66" width="42" height="69"/>
+                            <rect x="970" y="46" width="54" height="89"/>
+                            <path d="M1040 135 V70 Q1074 42 1108 70 V135 Z"/>
+                            <rect x="1124" y="32" width="50" height="103" rx="2"/>
+                            <rect x="1186" y="58" width="68" height="77"/>
+                            <rect x="1268" y="40" width="46" height="95" rx="2"/>
+                            <rect x="1326" y="70" width="48" height="65"/>
+                            <rect x="1384" y="48" width="44" height="87"/>
+                        </g>
+                        <g fill="#FFE4A3" opacity="0.45">
+                            <rect x="84" y="40" width="5" height="6"/><rect x="96" y="40" width="5" height="6"/><rect x="108" y="40" width="5" height="6"/>
+                            <rect x="196" y="54" width="6" height="6"/><rect x="224" y="54" width="6" height="6"/>
+                            <rect x="458" y="32" width="5" height="7"/><rect x="470" y="50" width="5" height="7"/>
+                            <rect x="714" y="48" width="6" height="6"/><rect x="730" y="66" width="6" height="6"/>
+                            <rect x="850" y="38" width="7" height="6"/><rect x="866" y="38" width="7" height="6"/>
+                            <rect x="1136" y="46" width="5" height="6"/><rect x="1280" y="52" width="6" height="6"/>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- Scrolling Highway Trees & Lamp Posts -->
+                <div class="parallax-track roadside-track">
+                    <div class="roadside-unit">
+                        <span class="lamp-post"><i></i></span>
+                        <span class="tree t-lg"></span>
+                        <span class="tree t-sm"></span>
+                        <span class="lamp-post"><i></i></span>
+                        <span class="tree t-md"></span>
+                        <span class="lamp-post"><i></i></span>
+                        <span class="tree t-lg"></span>
+                        <span class="tree t-sm"></span>
+                    </div>
+                    <div class="roadside-unit">
+                        <span class="lamp-post"><i></i></span>
+                        <span class="tree t-lg"></span>
+                        <span class="tree t-sm"></span>
+                        <span class="lamp-post"><i></i></span>
+                        <span class="tree t-md"></span>
+                        <span class="lamp-post"><i></i></span>
+                        <span class="tree t-lg"></span>
+                        <span class="tree t-sm"></span>
+                    </div>
+                </div>
+
+                <!-- Asphalt Highway & Animated Road Lines -->
+                <div class="highway-road">
+                    <div class="highway-guardrail"></div>
+                    <div class="road-shoulder"></div>
+                    <div class="road-lanes">
+                        <div class="road-dashes"></div>
+                    </div>
+                    <div class="road-bottom-line"></div>
+                </div>
+
+                <!-- Animated Red Luxury Coach Bus -->
+                <div class="animated-bus-wrap">
+                    <div class="bus-speed-lines">
+                        <span></span><span></span><span></span>
+                    </div>
+                    <div class="bus-shadow"></div>
+                    <div class="bus-body-bounce">
+                        <!-- Realistic Sweeping Headlight Beam -->
+                        <div class="bus-headlight-beam"></div>
+                        <svg class="luxury-bus-svg" viewBox="0 0 380 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="busRedBody" x1="0" y1="12" x2="0" y2="104" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#F22949"/>
+                                    <stop offset="0.55" stop-color="#D71938"/>
+                                    <stop offset="1" stop-color="#9B0F26"/>
+                                </linearGradient>
+                                <linearGradient id="busGlass" x1="0" y1="22" x2="0" y2="58" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#28354D"/>
+                                    <stop offset="0.45" stop-color="#141C2B"/>
+                                    <stop offset="1" stop-color="#1E293B"/>
+                                </linearGradient>
+                                <linearGradient id="busPearl" x1="0" y1="0" x2="340" y2="0" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#FFFFFF"/>
+                                    <stop offset="0.7" stop-color="#FDECEF"/>
+                                    <stop offset="1" stop-color="#FFFFFF"/>
+                                </linearGradient>
+                                <linearGradient id="headlightGlow" x1="360" y1="86" x2="376" y2="86" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#FFFCE6"/>
+                                    <stop offset="1" stop-color="#FFE169"/>
+                                </linearGradient>
+                            </defs>
+
+                            <!-- Roof AC Unit & Aerodynamic Pod -->
+                            <rect x="78" y="8" width="128" height="10" rx="5" fill="#F8FAFC"/>
+                            <rect x="86" y="10" width="44" height="4" rx="2" fill="#CBD5E1"/>
+                            <rect x="148" y="10" width="44" height="4" rx="2" fill="#CBD5E1"/>
+                            <rect x="234" y="11" width="54" height="7" rx="3.5" fill="#B4122D"/>
+
+                            <!-- Main Aerodynamic Coach Shell -->
+                            <path d="M22 24 C22 18 28 15 36 15 H322 C338 15 352 24 358 38 L368 70 C370 76 371 84 369 92 C367 98 362 100 355 100 H28 C21 100 18 96 18 89 V32 C18 27 19.5 25 22 24 Z" fill="url(#busRedBody)"/>
+
+                            <!-- Upper Pearl White Swoosh Livery -->
+                            <path d="M18 64 C95 62 180 60 285 62 C320 63 348 56 364 56 L366 66 C348 68 318 74 282 73 C180 71 95 72 18 75 Z" fill="url(#busPearl)" opacity="0.96"/>
+                            <!-- Crisp Accent Thin Stripe -->
+                            <path d="M18 78 L368 74 L368 77 L18 81 Z" fill="#FFD166" opacity="0.88"/>
+
+                            <!-- Panoramic Tinted Sleeper Windows Band -->
+                            <path d="M28 24 H322 C332 24 342 30 347 40 L354 55 H28 C25 55 24 53 24 50 V29 C24 26 26 24 28 24 Z" fill="url(#busGlass)"/>
+
+                            <!-- Individual Window Pillars & Realistic Glare -->
+                            <g stroke="#0F172A" stroke-width="2.5">
+                                <line x1="72" y1="24" x2="72" y2="55"/>
+                                <line x1="122" y1="24" x2="122" y2="55"/>
+                                <line x1="172" y1="24" x2="172" y2="55"/>
+                                <line x1="222" y1="24" x2="222" y2="55"/>
+                                <line x1="272" y1="24" x2="272" y2="55"/>
+                                <line x1="312" y1="24" x2="312" y2="55"/>
+                            </g>
+                            <!-- Soft Interior Seat Glow & Glint -->
+                            <g fill="#FFE4B5" opacity="0.24">
+                                <rect x="34" y="34" width="28" height="14" rx="2"/>
+                                <rect x="82" y="34" width="28" height="14" rx="2"/>
+                                <rect x="132" y="34" width="28" height="14" rx="2"/>
+                                <rect x="182" y="34" width="28" height="14" rx="2"/>
+                                <rect x="232" y="34" width="28" height="14" rx="2"/>
+                                <rect x="280" y="34" width="22" height="14" rx="2"/>
+                            </g>
+                            <!-- Diagonal Window Glass Reflections -->
+                            <g fill="#FFFFFF" opacity="0.18">
+                                <polygon points="36,24 50,24 38,55 26,55"/>
+                                <polygon points="90,24 106,24 94,55 80,55"/>
+                                <polygon points="150,24 164,24 152,55 140,55"/>
+                                <polygon points="205,24 218,24 206,55 194,55"/>
+                                <polygon points="256,24 268,24 256,55 245,55"/>
+                                <polygon points="318,24 334,24 328,55 314,55"/>
+                            </g>
+
+                            <!-- Front Destination LED Sign inside Windshield -->
+                            <rect x="320" y="27" width="20" height="5" rx="1" fill="#0B1120"/>
+                            <rect x="322" y="28.5" width="16" height="2" rx="1" fill="#FBBF24"/>
+
+                            <!-- Front Passenger Entry Door -->
+                            <rect x="305" y="59" width="22" height="39" rx="2" stroke="#7F0B20" stroke-width="1.2" fill="#8C0D24" opacity="0.35"/>
+
+                            <!-- Underbody Luggage Bay Seams -->
+                            <g stroke="#850B20" stroke-width="1.2" opacity="0.65">
+                                <line x1="115" y1="79" x2="115" y2="98"/>
+                                <line x1="168" y1="79" x2="168" y2="98"/>
+                                <line x1="221" y1="79" x2="221" y2="98"/>
+                                <line x1="274" y1="79" x2="274" y2="98"/>
+                            </g>
+
+                            <!-- GoBus AI Coach Branding -->
+                            <text x="148" y="71.5" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="11.5" fill="#B4122D" letter-spacing="0.4">GoBus</text>
+                            <text x="188" y="71.5" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="11.5" fill="#1F2937" letter-spacing="0.3">AI</text>
+                            <rect x="206" y="64" width="38" height="9" rx="4.5" fill="#D71938"/>
+                            <text x="213" y="70.8" font-family="Inter, sans-serif" font-weight="700" font-size="5.8" fill="#FFFFFF" letter-spacing="0.6">EXPRESS</text>
+
+                            <!-- Aerodynamic Front Side Mirror -->
+                            <path d="M349 32 H363 V48 C363 50 361 51 359 51 H354 V39 L349 36 Z" fill="#1F2937"/>
+                            <rect x="357" y="34" width="4" height="14" rx="1" fill="#374151"/>
+
+                            <!-- Roof Marker Lights -->
+                            <circle cx="330" cy="18.5" r="1.8" fill="#FFD166"/>
+                            <circle cx="32" cy="18.5" r="1.8" fill="#FF6B6B"/>
+                            <circle cx="110" cy="18.5" r="1.3" fill="#FFD166"/>
+                            <circle cx="205" cy="18.5" r="1.3" fill="#FFD166"/>
+
+                            <!-- Rear Tail Light Strip -->
+                            <rect x="18" y="78" width="5" height="14" rx="2" fill="#FF3B30"/>
+                            <rect x="18" y="92" width="4" height="4" rx="1" fill="#FFA94D"/>
+
+                            <!-- Front Bright LED Headlights -->
+                            <path d="M354 83 L369 81 L369 91 L354 89 Z" fill="url(#headlightGlow)"/>
+                            <circle cx="364" cy="94" r="2.2" fill="#FFF7C2"/>
+
+                            <!-- Bumper Trim -->
+                            <path d="M342 96 H368 C369 98 366 101 362 101 H342 Z" fill="#1F2937"/>
+                            <rect x="18" y="96" width="16" height="5" rx="2" fill="#1F2937"/>
+
+                            <!-- Wheel Well Cutouts (Multi-Axle Volvo Style) -->
+                            <circle cx="72" cy="100" r="20" fill="#14141B"/>
+                            <circle cx="112" cy="100" r="18" fill="#14141B"/>
+                            <circle cx="284" cy="100" r="20" fill="#14141B"/>
+
+                            <!-- Rotating Alloy Wheel 1 (Rear Drive) -->
+                            <g class="bus-wheel" transform="translate(72, 100)">
+                                <g class="wheel-spin">
+                                    <circle r="16.5" fill="#1F2430"/>
+                                    <circle r="14.2" stroke="#374151" stroke-width="1.5" fill="none"/>
+                                    <circle r="10.2" fill="#E5E7EB"/>
+                                    <circle r="7.4" fill="#9CA3AF"/>
+                                    <g fill="#1F2937">
+                                        <rect x="-1.4" y="-9.6" width="2.8" height="5.5" rx="1"/>
+                                        <rect x="-1.4" y="4.1" width="2.8" height="5.5" rx="1"/>
+                                        <rect x="-9.6" y="-1.4" width="5.5" height="2.8" rx="1"/>
+                                        <rect x="4.1" y="-1.4" width="5.5" height="2.8" rx="1"/>
+                                    </g>
+                                    <circle r="3.4" fill="#D71938"/>
+                                    <circle r="1.4" fill="#FFFFFF"/>
+                                </g>
+                            </g>
+
+                            <!-- Rotating Alloy Wheel 2 (Rear Tag Axle) -->
+                            <g class="bus-wheel" transform="translate(112, 100)">
+                                <g class="wheel-spin">
+                                    <circle r="14.8" fill="#1F2430"/>
+                                    <circle r="12.6" stroke="#374151" stroke-width="1.4" fill="none"/>
+                                    <circle r="9" fill="#E5E7EB"/>
+                                    <circle r="6.4" fill="#9CA3AF"/>
+                                    <g fill="#1F2937">
+                                        <rect x="-1.3" y="-8.5" width="2.6" height="4.8" rx="1"/>
+                                        <rect x="-1.3" y="3.7" width="2.6" height="4.8" rx="1"/>
+                                        <rect x="-8.5" y="-1.3" width="4.8" height="2.6" rx="1"/>
+                                        <rect x="3.7" y="-1.3" width="4.8" height="2.6" rx="1"/>
+                                    </g>
+                                    <circle r="3" fill="#D71938"/>
+                                    <circle r="1.2" fill="#FFFFFF"/>
+                                </g>
+                            </g>
+
+                            <!-- Rotating Alloy Wheel 3 (Front Steer) -->
+                            <g class="bus-wheel" transform="translate(284, 100)">
+                                <g class="wheel-spin">
+                                    <circle r="16.5" fill="#1F2430"/>
+                                    <circle r="14.2" stroke="#374151" stroke-width="1.5" fill="none"/>
+                                    <circle r="10.2" fill="#E5E7EB"/>
+                                    <circle r="7.4" fill="#9CA3AF"/>
+                                    <g fill="#1F2937">
+                                        <rect x="-1.4" y="-9.6" width="2.8" height="5.5" rx="1"/>
+                                        <rect x="-1.4" y="4.1" width="2.8" height="5.5" rx="1"/>
+                                        <rect x="-9.6" y="-1.4" width="5.5" height="2.8" rx="1"/>
+                                        <rect x="4.1" y="-1.4" width="5.5" height="2.8" rx="1"/>
+                                    </g>
+                                    <circle r="3.4" fill="#D71938"/>
+                                    <circle r="1.4" fill="#FFFFFF"/>
+                                </g>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================
+             BUS SEARCH RESULTS SECTION
+             ======================================== -->
+        <section class="section buses-section" id="buses">
+            <div class="container">
+                <div class="results-header reveal">
+                    <div>
+                        <span class="section-eyebrow">Smart Search Results</span>
+                        <h2 class="section-title" id="resultsHeading">Hyderabad &rarr; Bangalore Buses</h2>
+                        <p class="results-meta" id="resultsMeta">Showing available coaches &middot; Live demo inventory</p>
+                    </div>
+                    <div class="results-header-actions">
+                        <button type="button" class="btn-outline-sm" id="showAllBusesBtn">Show All Routes</button>
+                        <button type="button" class="btn-outline-sm mobile-filter-toggle" id="mobileFilterBtn">
+                            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+                            Filters
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Route Notice Banner (shown when custom cities use sample coaches) -->
+                <div class="route-notice" id="routeNotice" hidden></div>
+
+                <div class="results-layout">
+                    <!-- Filter Sidebar -->
+                    <aside class="filters-panel" id="filtersPanel" aria-label="Bus search filters">
+                        <div class="filters-head">
+                            <h3>Filter Buses</h3>
+                            <button type="button" class="link-reset" id="resetFiltersBtn">Reset all</button>
+                        </div>
+
+                        <!-- Bus Type -->
+                        <div class="filter-group">
+                            <h4>Bus Type</h4>
+                            <label class="check-item"><input type="checkbox" value="AC Sleeper" class="filter-type"> <span>AC Sleeper</span></label>
+                            <label class="check-item"><input type="checkbox" value="Non-AC Sleeper" class="filter-type"> <span>Non-AC Sleeper</span></label>
+                            <label class="check-item"><input type="checkbox" value="AC Seater" class="filter-type"> <span>AC Seater</span></label>
+                            <label class="check-item"><input type="checkbox" value="Non-AC Seater" class="filter-type"> <span>Non-AC Seater</span></label>
+                        </div>
+
+                        <!-- Departure Time -->
+                        <div class="filter-group">
+                            <h4>Departure Time</h4>
+                            <div class="time-chips">
+                                <button type="button" class="time-chip" data-slot="morning">Morning<small>6AM–12PM</small></button>
+                                <button type="button" class="time-chip" data-slot="afternoon">Afternoon<small>12PM–6PM</small></button>
+                                <button type="button" class="time-chip" data-slot="evening">Evening<small>6PM–9PM</small></button>
+                                <button type="button" class="time-chip" data-slot="night">Night<small>9PM–6AM</small></button>
+                            </div>
+                        </div>
+
+                        <!-- Max Price Range -->
+                        <div class="filter-group">
+                            <div class="filter-label-row">
+                                <h4>Max Price</h4>
+                                <strong class="range-val" id="priceRangeValue">&#8377;2,500</strong>
+                            </div>
+                            <input type="range" id="priceRange" min="400" max="2500" step="50" value="2500" aria-label="Maximum ticket price">
+                            <div class="range-ends"><span>&#8377;400</span><span>&#8377;2,500</span></div>
+                        </div>
+
+                        <!-- Minimum Rating -->
+                        <div class="filter-group">
+                            <h4>Operator Rating</h4>
+                            <div class="rating-chips">
+                                <button type="button" class="rating-chip active" data-rating="0">All</button>
+                                <button type="button" class="rating-chip" data-rating="4.0">4.0&#9733;+</button>
+                                <button type="button" class="rating-chip" data-rating="4.5">4.5&#9733;+</button>
+                            </div>
+                        </div>
+
+                        <!-- Amenities -->
+                        <div class="filter-group">
+                            <h4>Amenities</h4>
+                            <label class="check-item"><input type="checkbox" value="Wi-Fi" class="filter-amenity"> <span>Wi-Fi</span></label>
+                            <label class="check-item"><input type="checkbox" value="Charging" class="filter-amenity"> <span>Charging Point</span></label>
+                            <label class="check-item"><input type="checkbox" value="Blanket" class="filter-amenity"> <span>Blanket</span></label>
+                            <label class="check-item"><input type="checkbox" value="Live Tracking" class="filter-amenity"> <span>Live Tracking</span></label>
+                            <label class="check-item"><input type="checkbox" value="Snacks" class="filter-amenity"> <span>Water &amp; Snacks</span></label>
+                        </div>
+
+                        <!-- Mini AI Tip inside Sidebar -->
+                        <div class="ai-sidebar-tip">
+                            <div class="ai-tip-badge">AI Tip (Demo)</div>
+                            <p>Overnight AC sleepers save a hotel night and arrive refreshed by morning.</p>
+                            <button type="button" class="ai-tip-link" id="sidebarAskAiBtn">Ask GoBus AI &rarr;</button>
+                        </div>
+                    </aside>
+
+                    <!-- Results Column -->
+                    <div class="results-column">
+                        <!-- Sort Bar -->
+                        <div class="sort-bar">
+                            <span class="sort-label">Sort by:</span>
+                            <div class="sort-pills" role="tablist" aria-label="Sort buses">
+                                <button type="button" class="sort-pill active" data-sort="price-asc">Lowest Price</button>
+                                <button type="button" class="sort-pill" data-sort="departure-asc">Departure Time</button>
+                                <button type="button" class="sort-pill" data-sort="rating-desc">Highest Rated</button>
+                                <button type="button" class="sort-pill" data-sort="duration-asc">Shortest Duration</button>
+                            </div>
+                            <span class="sort-count" id="sortCount">0 buses</span>
+                        </div>
+
+                        <!-- Search Loading State -->
+                        <div class="search-loader" id="searchLoader" hidden aria-live="polite">
+                            <div class="mini-road-track">
+                                <div class="mini-bus-icon">
+                                    <svg viewBox="0 0 64 28" fill="none">
+                                        <rect x="4" y="4" width="52" height="17" rx="4" fill="#D71938"/>
+                                        <rect x="8" y="7" width="38" height="6" rx="1.5" fill="#FFE4E8"/>
+                                        <path d="M56 10 L62 15 V20 H56 Z" fill="#B4122D"/>
+                                        <circle cx="16" cy="22" r="4" fill="#1F2937"/>
+                                        <circle cx="16" cy="22" r="1.7" fill="#fff"/>
+                                        <circle cx="46" cy="22" r="4" fill="#1F2937"/>
+                                        <circle cx="46" cy="22" r="1.7" fill="#fff"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            <p>Finding the smartest routes and live demo seats for you&hellip;</p>
+                            <div class="skeleton-list">
+                                <div class="skeleton-card"></div>
+                                <div class="skeleton-card"></div>
+                            </div>
+                        </div>
+
+                        <!-- Bus Cards List -->
+                        <div class="bus-list" id="busResults"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================
+             SPECIAL TRAVEL OFFERS
+             ======================================== -->
+        <section class="section offers-section" id="offers">
+            <div class="container">
+                <div class="section-head center reveal">
+                    <span class="section-eyebrow">Exclusive Deals</span>
+                    <h2 class="section-title">Special Travel Offers</h2>
+                    <p class="section-subtitle">Apply a promo code during seat selection for instant savings on your next trip.</p>
+                </div>
+
+                <div class="offers-grid">
+                    <article class="offer-card offer-crimson reveal">
+                        <div class="offer-top">
+                            <span class="offer-tag">New User</span>
+                            <span class="offer-valid">Valid till 31 Dec</span>
+                        </div>
+                        <h3>Flat &#8377;150 Off</h3>
+                        <p>On your first intercity bus booking above &#8377;500 across all AC &amp; Non-AC routes.</p>
+                        <div class="offer-footer">
+                            <button type="button" class="coupon-pill" data-copy="FIRST150">
+                                <span>FIRST150</span>
+                                <small>Copy</small>
+                            </button>
+                            <button type="button" class="offer-apply-btn" data-apply-offer="FIRST150">Apply &rarr;</button>
+                        </div>
+                    </article>
+
+                    <article class="offer-card offer-rose reveal">
+                        <div class="offer-top">
+                            <span class="offer-tag">AI Smart Pick</span>
+                            <span class="offer-valid">Limited Time</span>
+                        </div>
+                        <h3>20% Instant Discount</h3>
+                        <p>Save up to &#8377;300 on premium Volvo &amp; Scania Multi-Axle AC Sleeper coaches.</p>
+                        <div class="offer-footer">
+                            <button type="button" class="coupon-pill" data-copy="GOBUS20">
+                                <span>GOBUS20</span>
+                                <small>Copy</small>
+                            </button>
+                            <button type="button" class="offer-apply-btn" data-apply-offer="GOBUS20">Apply &rarr;</button>
+                        </div>
+                    </article>
+
+                    <article class="offer-card offer-pearl reveal">
+                        <div class="offer-top">
+                            <span class="offer-tag">Weekend Escape</span>
+                            <span class="offer-valid">Fri – Sun Trips</span>
+                        </div>
+                        <h3>15% Off Getaways</h3>
+                        <p>Heading to Goa, Manali, or Jaipur? Unlock weekend discounts up to &#8377;250.</p>
+                        <div class="offer-footer">
+                            <button type="button" class="coupon-pill" data-copy="WEEKEND15">
+                                <span>WEEKEND15</span>
+                                <small>Copy</small>
+                            </button>
+                            <button type="button" class="offer-apply-btn" data-apply-offer="WEEKEND15">Apply &rarr;</button>
+                        </div>
+                    </article>
+
+                    <article class="offer-card offer-dark reveal">
+                        <div class="offer-top">
+                            <span class="offer-tag">Student Special</span>
+                            <span class="offer-valid">All Year</span>
+                        </div>
+                        <h3>Extra 10% Savings</h3>
+                        <p>Travel smarter between campus and home with instant flexible cancellation benefits.</p>
+                        <div class="offer-footer">
+                            <button type="button" class="coupon-pill" data-copy="STUDENT10">
+                                <span>STUDENT10</span>
+                                <small>Copy</small>
+                            </button>
+                            <button type="button" class="offer-apply-btn" data-apply-offer="STUDENT10">Apply &rarr;</button>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================
+             POPULAR DESTINATIONS
+             ======================================== -->
+        <section class="section destinations-section" id="destinations">
+            <div class="container">
+                <div class="section-head center reveal">
+                    <span class="section-eyebrow">Top Destinations</span>
+                    <h2 class="section-title">Popular Bus Destinations</h2>
+                    <p class="section-subtitle">Explore India&rsquo;s most loved routes with frequent luxury coaches and curated stops.</p>
+                </div>
+
+                <div class="destinations-grid">
+                    <article class="dest-card reveal" data-dest-from="Hyderabad" data-dest-to="Bangalore">
+                        <div class="dest-img-wrap">
+                            <img src="assets/dest-bangalore.jpg" alt="Illuminated Vidhana Soudha in Bangalore at dusk" loading="lazy">
+                            <span class="dest-badge">38+ Buses Daily</span>
+                        </div>
+                        <div class="dest-body">
+                            <div class="dest-head">
+                                <h3>Bangalore</h3>
+                                <span class="dest-price">From <strong>&#8377;649</strong></span>
+                            </div>
+                            <p>From Hyderabad &middot; Overnight luxury Volvos &amp; express AC seaters.</p>
+                            <button type="button" class="dest-cta">Explore Buses &rarr;</button>
+                        </div>
+                    </article>
+
+                    <article class="dest-card reveal" data-dest-from="Mumbai" data-dest-to="Goa">
+                        <div class="dest-img-wrap">
+                            <img src="assets/dest-goa.jpg" alt="Golden sunset beach and palms in Goa" loading="lazy">
+                            <span class="dest-badge">26+ Buses Daily</span>
+                        </div>
+                        <div class="dest-body">
+                            <div class="dest-head">
+                                <h3>Goa</h3>
+                                <span class="dest-price">From <strong>&#8377;899</strong></span>
+                            </div>
+                            <p>From Mumbai &middot; Scenic Konkan coastal highway AC sleepers.</p>
+                            <button type="button" class="dest-cta">Explore Buses &rarr;</button>
+                        </div>
+                    </article>
+
+                    <article class="dest-card reveal" data-dest-from="Bangalore" data-dest-to="Hyderabad">
+                        <div class="dest-img-wrap">
+                            <img src="assets/dest-hyderabad.jpg" alt="Golden sunset view of Charminar in Hyderabad" loading="lazy">
+                            <span class="dest-badge">42+ Buses Daily</span>
+                        </div>
+                        <div class="dest-body">
+                            <div class="dest-head">
+                                <h3>Hyderabad</h3>
+                                <span class="dest-price">From <strong>&#8377;699</strong></span>
+                            </div>
+                            <p>From Bangalore &middot; High-rated multi-axle sleepers with Wi-Fi.</p>
+                            <button type="button" class="dest-cta">Explore Buses &rarr;</button>
+                        </div>
+                    </article>
+
+                    <article class="dest-card reveal" data-dest-from="Goa" data-dest-to="Mumbai">
+                        <div class="dest-img-wrap">
+                            <img src="assets/dest-mumbai.jpg" alt="Curved Marine Drive skyline glowing at blue hour in Mumbai" loading="lazy">
+                            <span class="dest-badge">30+ Buses Daily</span>
+                        </div>
+                        <div class="dest-body">
+                            <div class="dest-head">
+                                <h3>Mumbai</h3>
+                                <span class="dest-price">From <strong>&#8377;920</strong></span>
+                            </div>
+                            <p>From Goa &middot; Direct departures reaching Bandra &amp; Borivali.</p>
+                            <button type="button" class="dest-cta">Explore Buses &rarr;</button>
+                        </div>
+                    </article>
+
+                    <article class="dest-card reveal" data-dest-from="Delhi" data-dest-to="Jaipur">
+                        <div class="dest-img-wrap">
+                            <img src="assets/dest-jaipur.jpg" alt="Ornate pink sandstone facade of Hawa Mahal in Jaipur" loading="lazy">
+                            <span class="dest-badge">54+ Buses Daily</span>
+                        </div>
+                        <div class="dest-body">
+                            <div class="dest-head">
+                                <h3>Jaipur</h3>
+                                <span class="dest-price">From <strong>&#8377;499</strong></span>
+                            </div>
+                            <p>From Delhi &middot; Fast 5-hour expressway AC executive coaches.</p>
+                            <button type="button" class="dest-cta">Explore Buses &rarr;</button>
+                        </div>
+                    </article>
+
+                    <article class="dest-card reveal" data-dest-from="Delhi" data-dest-to="Manali">
+                        <div class="dest-img-wrap">
+                            <img src="assets/dest-manali.jpg" alt="Scenic mountain highway heading toward snow-capped Himalayan peaks near Manali" loading="lazy">
+                            <span class="dest-badge">18+ Buses Daily</span>
+                        </div>
+                        <div class="dest-body">
+                            <div class="dest-head">
+                                <h3>Manali</h3>
+                                <span class="dest-price">From <strong>&#8377;1,149</strong></span>
+                            </div>
+                            <p>From Delhi &middot; Semi-sleeper Volvo coaches with Himalayan views.</p>
+                            <button type="button" class="dest-cta">Explore Buses &rarr;</button>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================
+             WHY CHOOSE GOBUS AI
+             ======================================== -->
+        <section class="section why-section" id="why-us">
+            <div class="container">
+                <div class="section-head center reveal">
+                    <span class="section-eyebrow">Why GoBus AI</span>
+                    <h2 class="section-title">Travel Designed Around Comfort &amp; Intelligence</h2>
+                    <p class="section-subtitle">Everything you expect from a world-class travel booking platform, elevated with smart recommendations.</p>
+                </div>
+
+                <div class="why-grid">
+                    <div class="why-card reveal">
+                        <div class="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg></div>
+                        <h3>Smart AI Recommendations</h3>
+                        <p>Compare fares, overnight comfort, and travel duration effortlessly with our frontend AI demo concierge.</p>
+                    </div>
+                    <div class="why-card reveal">
+                        <div class="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
+                        <h3>100% Verified Operators</h3>
+                        <p>Every partner coach undergoes safety checks, hygiene standards, and punctual departure scoring.</p>
+                    </div>
+                    <div class="why-card reveal">
+                        <div class="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+                        <h3>Live GPS Bus Tracking</h3>
+                        <p>Track bus locations in real time and share boarding updates instantly with family and friends.</p>
+                    </div>
+                    <div class="why-card reveal">
+                        <div class="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
+                        <h3>Zero Hidden Fees</h3>
+                        <p>Transparent upfront ticket pricing with instant coupon discounts and clear tax breakdowns.</p>
+                    </div>
+                    <div class="why-card reveal">
+                        <div class="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></div>
+                        <h3>Instant Flexible Refunds</h3>
+                        <p>Plans changed? Manage or cancel your booking directly inside My Bookings in one click.</p>
+                    </div>
+                    <div class="why-card reveal">
+                        <div class="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+                        <h3>24/7 Travel Support</h3>
+                        <p>Instant answers for routes, promo codes, baggage policies, and seat selection tips anytime.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================
+             CUSTOMER REVIEWS
+             ======================================== -->
+        <section class="section reviews-section" id="reviews">
+            <div class="container">
+                <div class="reviews-header reveal">
+                    <div>
+                        <span class="section-eyebrow">Traveler Stories</span>
+                        <h2 class="section-title">Loved by 48,000+ Happy Travelers</h2>
+                    </div>
+                    <div class="reviews-score-card">
+                        <div class="score-num">4.8</div>
+                        <div>
+                            <div class="stars-row" aria-label="4.8 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                            <span class="score-sub">Sample verified reviews</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="reviews-grid">
+                    <article class="review-card reveal">
+                        <div class="stars-row">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                        <p>&ldquo;Booked an overnight Volvo sleeper from Hyderabad to Bangalore in under a minute. The seat layout clearly showed lower window berths and the bus arrived 15 minutes early!&rdquo;</p>
+                        <div class="reviewer">
+                            <span class="rev-avatar">AR</span>
+                            <div>
+                                <strong>Ananya Reddy</strong>
+                                <span>Hyderabad &rarr; Bangalore &middot; AC Sleeper</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="review-card reveal">
+                        <div class="stars-row">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                        <p>&ldquo;Super sleek booking interface! Promo code GOBUS20 gave me a solid instant discount for our weekend Goa trip. Clean bus, punctual boarding, and smooth digital ticket.&rdquo;</p>
+                        <div class="reviewer">
+                            <span class="rev-avatar rev-alt">KM</span>
+                            <div>
+                                <strong>Kabir Mehta</strong>
+                                <span>Mumbai &rarr; Goa &middot; Scania Multi-Axle</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="review-card reveal">
+                        <div class="stars-row">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                        <p>&ldquo;The AI chat assistant helped me compare budget sleepers vs AC seaters for my Delhi to Manali trip. Loved seeing the full breakdown before confirming seats.&rdquo;</p>
+                        <div class="reviewer">
+                            <span class="rev-avatar rev-gold">PS</span>
+                            <div>
+                                <strong>Priya Sharma</strong>
+                                <span>Delhi &rarr; Manali &middot; Volvo Semi-Sleeper</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="review-card reveal">
+                        <div class="stars-row">&#9733;&#9733;&#9733;&#9733;&#9734;</div>
+                        <p>&ldquo;Cleanest bus ticket site I have used. Filtering by night departure and rating made picking a safe operator for my parents effortless. Highly recommended!&rdquo;</p>
+                        <div class="reviewer">
+                            <span class="rev-avatar">VN</span>
+                            <div>
+                                <strong>Vikram Nair</strong>
+                                <span>Bangalore &rarr; Hyderabad &middot; BharatBenz</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="review-card reveal">
+                        <div class="stars-row">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                        <p>&ldquo;I travel Jaipur to Delhi every month. Switching between seats, choosing boarding points, and grabbing my e-ticket from My Bookings works seamlessly on mobile too.&rdquo;</p>
+                        <div class="reviewer">
+                            <span class="rev-avatar rev-alt">SG</span>
+                            <div>
+                                <strong>Sneha Gupta</strong>
+                                <span>Jaipur &rarr; Delhi &middot; AC Seater</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="review-card reveal">
+                        <div class="stars-row">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                        <p>&ldquo;Love the transparent fare calculation and smooth cancellation experience. Even as a quick demo, it feels like a flagship travel booking product.&rdquo;</p>
+                        <div class="reviewer">
+                            <span class="rev-avatar rev-gold">RD</span>
+                            <div>
+                                <strong>Rohan Deshmukh</strong>
+                                <span>Goa &rarr; Mumbai &middot; AC Sleeper</span>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================
+             NEWSLETTER BANNER
+             ======================================== -->
+        <section class="section newsletter-section" id="newsletter">
+            <div class="container">
+                <div class="newsletter-card reveal">
+                    <div class="nl-deco nl-deco-1" aria-hidden="true"></div>
+                    <div class="nl-deco nl-deco-2" aria-hidden="true"></div>
+                    <div class="nl-content">
+                        <span class="nl-badge">GoBus Insider</span>
+                        <h2>Unlock Secret Fare Drops &amp; Weekend Deals</h2>
+                        <p>Get curated route alerts, festive promo codes, and early access to smart travel features straight to your inbox.</p>
+                    </div>
+                    <form class="nl-form" id="newsletterForm">
+                        <div class="nl-input-group">
+                            <input type="email" id="newsletterEmail" placeholder="Enter your email address" required aria-label="Email address for newsletter">
+                            <button type="submit" id="newsletterSubmit">Subscribe</button>
+                        </div>
+                        <span class="nl-note" id="newsletterNote">No spam ever &middot; Unsubscribe anytime (Demo signup)</span>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================
+         FOOTER
+         ======================================== -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="#hero" class="logo footer-logo">
+                        <span class="logo-mark" aria-hidden="true">
+                            <svg viewBox="0 0 36 36" fill="none">
+                                <rect width="36" height="36" rx="10" fill="#D71938"/>
+                                <path d="M9 13.5C9 11.567 10.567 10 12.5 10H23.5C25.433 10 27 11.567 27 13.5V22C27 23.105 26.105 24 25 24H11C9.895 24 9 23.105 9 22V13.5Z" fill="#fff"/>
+                                <rect x="11" y="12.5" width="14" height="5.5" rx="1.5" fill="#D71938"/>
+                                <circle cx="13.2" cy="21" r="1.4" fill="#D71938"/>
+                                <circle cx="22.8" cy="21" r="1.4" fill="#D71938"/>
+                            </svg>
+                        </span>
+                        <span class="logo-text">Go<span>Bus</span> <em class="logo-ai">AI</em></span>
+                    </a>
+                    <p>Reimagining intercity bus travel with luxury verified coaches, interactive seat selection, and intelligent travel recommendations.</p>
+                    <div class="demo-tag">Frontend Interactive Demo &middot; No Backend Required</div>
+                    <div class="social-links" aria-label="Social media">
+                        <a href="#newsletter" aria-label="Instagram" title="Instagram">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                        </a>
+                        <a href="#newsletter" aria-label="X Twitter" title="X">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4l16 16M20 4 4 20"/></svg>
+                        </a>
+                        <a href="#newsletter" aria-label="YouTube" title="YouTube">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Top Routes</h4>
+                    <ul>
+                        <li><a href="#buses" class="footer-route-link" data-from="Hyderabad" data-to="Bangalore">Hyderabad to Bangalore</a></li>
+                        <li><a href="#buses" class="footer-route-link" data-from="Mumbai" data-to="Goa">Mumbai to Goa</a></li>
+                        <li><a href="#buses" class="footer-route-link" data-from="Delhi" data-to="Manali">Delhi to Manali</a></li>
+                        <li><a href="#buses" class="footer-route-link" data-from="Jaipur" data-to="Delhi">Jaipur to Delhi</a></li>
+                        <li><a href="#buses" class="footer-route-link" data-from="Bangalore" data-to="Goa">Bangalore to Goa</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#hero">Home</a></li>
+                        <li><a href="#buses">Bus Tickets</a></li>
+                        <li><a href="#offers">Special Offers</a></li>
+                        <li><a href="#destinations">Popular Destinations</a></li>
+                        <li><a href="#why-us">Why GoBus AI</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><button type="button" class="footer-text-btn" id="footerBookingsBtn">My Bookings</button></li>
+                        <li><button type="button" class="footer-text-btn" id="footerAiBtn">AI Chat Assistant</button></li>
+                        <li><a href="#reviews">Customer Reviews</a></li>
+                        <li><a href="#newsletter">Fare Drop Alerts</a></li>
+                        <li><button type="button" class="footer-text-btn" id="footerLoginBtn">Login / Sign Up</button></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2026 GoBus AI. All rights reserved. Built with HTML, CSS &amp; Vanilla JavaScript (Demo Dataset).</p>
+                <div class="payment-pills" aria-label="Supported demo payment methods">
+                    <span>UPI</span>
+                    <span>Visa</span>
+                    <span>Mastercard</span>
+                    <span>RuPay</span>
+                    <span>NetBanking</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================
+         INTERACTIVE SEAT SELECTION MODAL
+         ======================================== -->
+    <div class="modal-backdrop" id="seatModal" hidden aria-modal="true" role="dialog" aria-labelledby="seatModalTitle">
+        <div class="modal-dialog modal-seat">
+            <div class="modal-head">
+                <div>
+                    <div class="modal-eyebrow" id="seatBusType">AC Sleeper</div>
+                    <h2 id="seatModalTitle">Select Your Seats</h2>
+                    <p class="modal-sub" id="seatModalSub">Hyderabad &rarr; Bangalore</p>
+                </div>
+                <button type="button" class="modal-close" data-close="seatModal" aria-label="Close seat selection">&times;</button>
+            </div>
+
+            <div class="seat-modal-body">
+                <!-- Left: Interactive Bus Seat Layout -->
+                <div class="seat-layout-pane">
+                    <div class="seat-legend">
+                        <span class="legend-item"><i class="leg-box leg-avail"></i> Available</span>
+                        <span class="legend-item"><i class="leg-box leg-selected"></i> Selected</span>
+                        <span class="legend-item"><i class="leg-box leg-booked"></i> Booked</span>
+                    </div>
+
+                    <!-- Deck Switcher (Sleeper buses only) -->
+                    <div class="deck-tabs" id="deckTabs">
+                        <button type="button" class="deck-tab active" data-deck="lower">Lower Deck</button>
+                        <button type="button" class="deck-tab" data-deck="upper">Upper Deck</button>
+                    </div>
+
+                    <!-- Bus Coach Outline & Interactive Seats -->
+                    <div class="coach-shell">
+                        <div class="coach-front">
+                            <span class="front-label">Front / Entry</span>
+                            <span class="steering-icon" title="Driver seat" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="9"/>
+                                    <circle cx="12" cy="12" r="2.2"/>
+                                    <line x1="12" y1="3" x2="12" y2="9.8"/>
+                                    <line x1="4.5" y1="16.5" x2="10" y2="13"/>
+                                    <line x1="19.5" y1="16.5" x2="14" y2="13"/>
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="seat-grid" id="seatGrid"></div>
+                    </div>
+
+                    <div class="point-selectors">
+                        <div class="form-field">
+                            <label for="boardingSelect">Boarding Point</label>
+                            <select id="boardingSelect"></select>
+                        </div>
+                        <div class="form-field">
+                            <label for="droppingSelect">Dropping Point</label>
+                            <select id="droppingSelect"></select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Booking Summary & Passenger Details -->
+                <div class="seat-summary-pane">
+                    <div class="summary-card">
+                        <div class="summary-head">
+                            <h3>Booking Summary</h3>
+                            <span class="pax-target" id="paxTargetBadge">Target: 2 passengers</span>
+                        </div>
+
+                        <div class="selected-seats-row">
+                            <span class="muted-label">Selected Seats (<strong id="selectedSeatCount">0</strong>)</span>
+                            <div class="seat-tag-list" id="selectedSeatTags">
+                                <span class="no-seat-hint">Click any green seat to select</span>
+                            </div>
+                        </div>
+
+                        <!-- Promo Code Input -->
+                        <div class="promo-box">
+                            <input type="text" id="promoInput" placeholder="Promo code (e.g. GOBUS20)" aria-label="Promo code">
+                            <button type="button" id="applyPromoBtn">Apply</button>
+                        </div>
+                        <p class="promo-status" id="promoStatus"></p>
+
+                        <!-- Fare Breakdown -->
+                        <div class="fare-rows">
+                            <div class="fare-row"><span>Base Fare</span><strong id="fareBase">&#8377;0</strong></div>
+                            <div class="fare-row discount-row" id="fareDiscountRow" hidden><span>Promo Discount</span><strong id="fareDiscount">-&#8377;0</strong></div>
+                            <div class="fare-row"><span>GST &amp; Convenience (5%)</span><strong id="fareTax">&#8377;0</strong></div>
+                            <div class="fare-total"><span>Total Ticket Price</span><strong id="fareTotal">&#8377;0</strong></div>
+                        </div>
+                    </div>
+
+                    <!-- Primary Passenger Form -->
+                    <form class="pax-form" id="bookingConfirmForm">
+                        <h4>Primary Passenger Details</h4>
+                        <div class="form-row-2">
+                            <div class="form-field">
+                                <label for="paxName">Full Name</label>
+                                <input type="text" id="paxName" placeholder="e.g. Aarav Kumar" required>
+                            </div>
+                            <div class="form-field">
+                                <label for="paxAge">Age</label>
+                                <input type="number" id="paxAge" min="1" max="110" placeholder="28" required>
+                            </div>
+                        </div>
+                        <div class="form-row-2">
+                            <div class="form-field">
+                                <label for="paxEmail">Email</label>
+                                <input type="email" id="paxEmail" placeholder="name@example.com" required>
+                            </div>
+                            <div class="form-field">
+                                <label for="paxPhone">Mobile</label>
+                                <input type="tel" id="paxPhone" placeholder="9876543210" pattern="[0-9]{10}" title="Enter a 10-digit mobile number" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-confirm-booking" id="confirmBookingBtn">
+                            Confirm Booking &amp; Get E-Ticket
+                        </button>
+                        <p class="checkout-note">Demo checkout &mdash; no real payment is processed.</p>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================
+         E-TICKET / CONFIRMATION MODAL
+         ======================================== -->
+    <div class="modal-backdrop" id="ticketModal" hidden aria-modal="true" role="dialog" aria-labelledby="ticketModalTitle">
+        <div class="modal-dialog modal-ticket">
+            <div class="ticket-success-head">
+                <div class="success-ring">&#10003;</div>
+                <h2 id="ticketModalTitle">Booking Confirmed!</h2>
+                <p>Your GoBus AI demo e-ticket is ready and saved in My Bookings.</p>
+                <button type="button" class="modal-close light" data-close="ticketModal" aria-label="Close ticket modal">&times;</button>
+            </div>
+            <div class="ticket-pass" id="ticketPassContent"></div>
+            <div class="ticket-actions">
+                <button type="button" class="btn-outline-sm" id="printTicketBtn">Print E-Ticket</button>
+                <button type="button" class="btn-primary-sm" id="viewAllBookingsAfterBtn">View My Bookings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================
+         MY BOOKINGS SLIDE-OVER DRAWER
+         ======================================== -->
+    <div class="drawer-backdrop" id="bookingsDrawer" hidden aria-modal="true" role="dialog" aria-labelledby="bookingsDrawerTitle">
+        <aside class="drawer-panel">
+            <div class="drawer-head">
+                <div>
+                    <span class="section-eyebrow">Your Trips</span>
+                    <h2 id="bookingsDrawerTitle">My Bookings</h2>
+                </div>
+                <button type="button" class="modal-close" data-close="bookingsDrawer" aria-label="Close bookings drawer">&times;</button>
+            </div>
+
+            <div class="drawer-tabs">
+                <button type="button" class="drawer-tab active" data-bfilter="all">All</button>
+                <button type="button" class="drawer-tab" data-bfilter="Confirmed">Confirmed</button>
+                <button type="button" class="drawer-tab" data-bfilter="Cancelled">Cancelled</button>
+            </div>
+
+            <div class="drawer-list" id="bookingsList"></div>
+        </aside>
+    </div>
+
+    <!-- ========================================
+         LOGIN / SIGN UP MODAL
+         ======================================== -->
+    <div class="modal-backdrop" id="authModal" hidden aria-modal="true" role="dialog" aria-labelledby="authModalTitle">
+        <div class="modal-dialog modal-auth">
+            <button type="button" class="modal-close" data-close="authModal" aria-label="Close login modal">&times;</button>
+            <div class="auth-header">
+                <span class="section-eyebrow">GoBus AI Account</span>
+                <h2 id="authModalTitle">Welcome Back</h2>
+                <p>Save bookings, unlock faster checkout, and manage your trips (demo authentication).</p>
+            </div>
+
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab active" data-auth-tab="login">Login</button>
+                <button type="button" class="auth-tab" data-auth-tab="signup">Sign Up</button>
+            </div>
+
+            <form class="auth-form" id="authForm">
+                <div class="form-field" id="authNameGroup" hidden>
+                    <label for="authName">Full Name</label>
+                    <input type="text" id="authName" placeholder="Enter your full name">
+                </div>
+                <div class="form-field">
+                    <label for="authEmail">Email Address</label>
+                    <input type="email" id="authEmail" placeholder="you@example.com" required>
+                </div>
+                <div class="form-field">
+                    <label for="authPassword">Password</label>
+                    <div class="password-wrap">
+                        <input type="password" id="authPassword" placeholder="Minimum 6 characters" minlength="6" required>
+                        <button type="button" class="pwd-toggle" id="togglePwdBtn" aria-label="Toggle password visibility">Show</button>
+                    </div>
+                </div>
+                <button type="submit" class="btn-confirm-booking" id="authSubmitBtn">Login to GoBus AI</button>
+                <p class="checkout-note">Local browser demo only &mdash; no real credentials are transmitted.</p>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================
+         FLOATING AI CHAT ASSISTANT (FRONTEND DEMO)
+         ======================================== -->
+    <div class="ai-widget" id="aiWidget">
+        <!-- Chatbot Window -->
+        <section class="ai-window" id="aiWindow" aria-label="GoBus AI Chat Assistant Demo" hidden>
+            <div class="ai-win-head">
+                <div class="ai-bot-profile">
+                    <span class="ai-bot-avatar">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg>
+                        <i class="online-dot"></i>
+                    </span>
+                    <div>
+                        <h3>GoBus AI Assistant</h3>
+                        <p><span class="demo-pill-inline">Frontend AI Demo</span> &middot; Travel Concierge</p>
+                    </div>
+                </div>
+                <div class="ai-win-actions">
+                    <button type="button" class="ai-icon-btn" id="aiClearBtn" title="Reset chat" aria-label="Reset conversation">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                    </button>
+                    <button type="button" class="ai-icon-btn" id="aiCloseBtn" title="Close chat" aria-label="Close AI chat">&times;</button>
+                </div>
+            </div>
+
+            <div class="ai-disclaimer">
+                Simulated assistant powered by local JavaScript rules &mdash; not connected to a live AI backend.
+            </div>
+
+            <div class="ai-messages" id="aiMessages" role="log" aria-live="polite"></div>
+
+            <div class="ai-suggestions" id="aiSuggestions">
+                <button type="button" class="ai-chip" data-prompt="Cheapest bus to Bangalore?">Cheapest to Bangalore?</button>
+                <button type="button" class="ai-chip" data-prompt="Budget travel under ₹700">Budget under &#8377;700</button>
+                <button type="button" class="ai-chip" data-prompt="Best night AC sleeper">Best night sleeper</button>
+                <button type="button" class="ai-chip" data-prompt="Show available promo codes">Promo codes</button>
+                <button type="button" class="ai-chip" data-prompt="How do I select seats?">Seat selection help</button>
+            </div>
+
+            <form class="ai-input-bar" id="aiForm">
+                <input type="text" id="aiInput" placeholder="Ask about routes, budgets, or offers..." autocomplete="off" aria-label="Type your message to GoBus AI">
+                <button type="submit" id="aiSendBtn" aria-label="Send message">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </button>
+            </form>
+        </section>
+
+        <!-- Floating Trigger Button -->
+        <button type="button" class="ai-fab" id="aiFab" aria-expanded="false" aria-controls="aiWindow" aria-label="Open GoBus AI travel assistant">
+            <span class="ai-fab-ring" aria-hidden="true"></span>
+            <span class="ai-fab-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/>
+                </svg>
+            </span>
+            <span class="ai-fab-label">Ask AI</span>
+        </button>
+    </div>
+
+    <!-- ========================================
+         TOAST NOTIFICATIONS
+         ======================================== -->
+    <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
